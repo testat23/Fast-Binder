@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAST-BINDER — Documentation</title>
+  <style>
+    :root {
+      --bg-black: #09090b;
+      --bg-card: #121216;
+      --bg-card-hover: #18181f;
+      --bg-header: rgba(9, 9, 11, 0.85);
+      --border-gray: #262630;
+      --text-main: #f4f4f6;
+      --text-muted: #9898a6;
+      --purple-primary: #8b5cf6;
+      --purple-bright: #a78bfa;
+      --purple-dim: rgba(139, 92, 246, 0.14);
+      --purple-glow: rgba(139, 92, 246, 0.25);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-black);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.65;
+      min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes asciiGlow {
+      0%, 100% {
+        text-shadow: 0 0 12px rgba(139, 92, 246, 0.35), 0 0 24px rgba(139, 92, 246, 0.15);
+      }
+      50% {
+        text-shadow: 0 0 18px rgba(167, 139, 250, 0.7), 0 0 36px rgba(139, 92, 246, 0.35);
+      }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes badgePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.4); }
+      50% { box-shadow: 0 0 0 6px rgba(139, 92, 246, 0); }
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      100% { transform: translateX(260%) skewX(-20deg); }
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      width: 100%;
+      background-color: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-gray);
+      padding: 16px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: slideDown 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 1px;
+      color: var(--text-main);
+      text-decoration: none;
+      transition: color 0.25s ease, text-shadow 0.25s ease, transform 0.25s ease;
+    }
+
+    .logo:hover {
+      color: var(--purple-bright);
+      text-shadow: 0 0 16px var(--purple-glow);
+      transform: translateX(2px);
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    nav a {
+      position: relative;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      padding-bottom: 4px;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    nav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--purple-primary), var(--purple-bright));
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    nav a:hover {
+      color: var(--purple-bright);
+      transform: translateY(-1px);
+    }
+
+    nav a:hover::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    .header-status {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--purple-bright);
+      background: var(--purple-dim);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      padding: 5px 12px;
+      border-radius: 99px;
+      animation: badgePulse 2.8s infinite ease-in-out;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .header-status:hover {
+      transform: scale(1.05);
+      background: rgba(139, 92, 246, 0.22);
+    }
+
+    .hero {
+      width: 100%;
+      padding: 72px 48px 56px;
+      background: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.16) 0%, rgba(9, 9, 11, 0) 65%);
+      border-bottom: 1px solid var(--border-gray);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .ascii-box {
+      position: relative;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-gray);
+      border-radius: 12px;
+      padding: 24px 36px;
+      margin-bottom: 28px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6), 0 0 30px rgba(139, 92, 246, 0.08);
+      overflow: hidden;
+      max-width: 100%;
+      animation: popIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both, floatSlow 5s ease-in-out 0.8s infinite;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .ascii-box::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.08), transparent);
+      animation: shimmerSweep 5.5s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    .ascii-box:hover {
+      border-color: rgba(139, 92, 246, 0.55);
+      box-shadow: 0 14px 48px rgba(0, 0, 0, 0.75), 0 0 42px rgba(139, 92, 246, 0.22);
+    }
+
+    .ascii-art {
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 15px;
+      line-height: 1.25;
+      color: var(--purple-bright);
+      text-shadow: 0 0 14px var(--purple-glow);
+      white-space: pre;
+      animation: asciiGlow 3.2s infinite ease-in-out;
+    }
+
+    .hero p {
+      max-width: 760px;
+      color: var(--text-muted);
+      font-size: 17px;
+      margin-bottom: 24px;
+      animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both;
+    }
+
+    .badge {
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-gray);
+      color: var(--text-muted);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .badge:hover {
+      transform: translateY(-3px);
+      border-color: rgba(139, 92, 246, 0.5);
+      color: var(--text-main);
+      box-shadow: 0 6px 18px rgba(139, 92, 246, 0.16);
+    }
+
+    .badge.accent {
+      background-color: var(--purple-dim);
+      border-color: rgba(139, 92, 246, 0.45);
+      color: var(--purple-bright);
+    }
+
+    main {
+      width: 100%;
+      padding: 48px;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 24px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-gray);
+      border-radius: 14px;
+      padding: 28px;
+      opacity: 0;
+      animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, background-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .card:nth-child(1) { animation-delay: 0.38s; }
+    .card:nth-child(2) { animation-delay: 0.48s; }
+    .card:nth-child(3) { animation-delay: 0.58s; }
+    .card:nth-child(4) { animation-delay: 0.68s; }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(139, 92, 246, 0.42);
+      background-color: var(--bg-card-hover);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 24px rgba(139, 92, 246, 0.08);
+    }
+
+    .col-12 { grid-column: span 12; }
+    .col-6 { grid-column: span 6; }
+
+    h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-main);
+    }
+
+    h2 span {
+      color: var(--purple-primary);
+      transition: transform 0.25s ease, text-shadow 0.25s ease;
+    }
+
+    .card:hover h2 span {
+      transform: translateX(3px);
+      text-shadow: 0 0 12px var(--purple-primary);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .feature-item {
+      background-color: var(--bg-black);
+      border: 1px solid var(--border-gray);
+      border-radius: 10px;
+      padding: 18px;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .feature-item:hover {
+      transform: translateY(-4px) scale(1.01);
+      border-color: rgba(139, 92, 246, 0.55);
+      box-shadow: 0 8px 24px rgba(139, 92, 246, 0.14);
+    }
+
+    .feature-key {
+      display: inline-block;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--purple-bright);
+      background: var(--purple-dim);
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .feature-item:hover .feature-key {
+      background: rgba(139, 92, 246, 0.28);
+      transform: scale(1.05);
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.3);
+    }
+
+    .feature-title {
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .feature-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .step-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 14px 0 8px;
+    }
+
+    .step-label:first-of-type {
+      margin-top: 0;
+    }
+
+    pre {
+      background-color: var(--bg-black);
+      border: 1px solid var(--border-gray);
+      border-left: 3px solid var(--purple-primary);
+      border-radius: 8px;
+      padding: 14px 18px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 13.5px;
+      color: #e4e4ec;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    }
+
+    pre:hover {
+      border-color: rgba(139, 92, 246, 0.45);
+      border-left-color: var(--purple-bright);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), inset 0 0 16px rgba(139, 92, 246, 0.05);
+      transform: translateX(2px);
+    }
+
+    code {
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      background-color: var(--purple-dim);
+      color: var(--purple-bright);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 13px;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+
+    .ini-section { color: var(--purple-bright); font-weight: bold; }
+    .ini-key { color: #a1a1aa; }
+    .ini-val { color: #e4e4e7; }
+    .comment { color: #626272; }
+
+    footer {
+      width: 100%;
+      border-top: 1px solid var(--border-gray);
+      padding: 24px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      background-color: var(--bg-card);
+      animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.75s both;
+    }
+
+    footer span {
+      color: var(--purple-bright);
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      header, .hero, main, footer {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+      .col-6 {
+        grid-column: span 12;
+      }
+      nav {
+        display: none;
+      }
+      .ascii-art {
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="#" class="logo">
+      FAST-BINDER
+    </a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#installation">Installation</a>
+      <a href="#structure">Structure</a>
+      <a href="#config">Config</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="ascii-box">
+      <div class="ascii-art">    █▀▀▀ █▀▀█ █▀▀ ▀▀█▀▀   █▀▀▄ ▀ █▀▀▄ █▀▀▄ █▀▀ █▀▀█
+    █▀▀▀ █▄▄█ ▀▀█   █  ▀▀ █▀▀▄ █ █  █ █  █ █▀▀ █▄▄▀
+    ▀    ▀  ▀ ▀▀▀   ▀     ▀▀▀  ▀ ▀  ▀ ▀▀▀  ▀▀▀ ▀ ▀▀</div>
+    </div>
+    <p>
+      A lightweight, ultra-fast CLI key-binder built in Python with instant single-key navigation (no Enter required) and clean <code>.ini</code> configuration storage. Designed for SA-MP, gaming macros, and rapid execution of repetitive text commands.
+    </p>
+    <div class="badges">
+      <span class="badge accent">Python 3.10+</span>
+      <span class="badge">No-Enter CLI</span>
+      <span class="badge">Windows &amp; Linux</span>
+      <span class="badge">MIT License</span>
+    </div>
+  </section>
+
+  <main>
+    <section id="features" class="card col-12">
+      <h2><span>//</span> Core Features</h2>
+      <div class="features-grid">
+        <div class="feature-item">
+          <div class="feature-key">[1] BIND</div>
+          <div class="feature-title">View All Binds</div>
+          <div class="feature-desc">Inspect all saved binds, assigned virtual keys (<code>VK_*</code>), and their active/deactive state.</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-key">[2] MANAGE</div>
+          <div class="feature-title">Manage Configuration</div>
+          <div class="feature-desc">Create new binds, toggle status (<code>Active / Deactive</code>) on the fly, edit, or delete entries.</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-key">[6] LAUNCH</div>
+          <div class="feature-title">Background Mode (WIP)</div>
+          <div class="feature-desc">Runs silently in the background capturing keypresses. Press <code>Insert</code> at any time to stop.</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-key">[U] / [ESC]</div>
+          <div class="feature-title">Instant Navigation</div>
+          <div class="feature-desc">Powered by <code>readchar</code> for zero-latency menu switching without pressing Enter.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="installation" class="card col-6">
+      <h2><span>//</span> Installation &amp; Launch</h2>
+      <div class="step-label">1. Clone the repository</div>
+      <pre><code>git clone https://github.com/your-username/fast-binder.git
+cd fast-binder</code></pre>
+
+      <div class="step-label">2. Create &amp; activate virtual environment</div>
+      <pre><code>python -m venv .venv
+<span class="comment"># Linux / macOS:</span>
+source .venv/bin/activate
+<span class="comment"># Windows:</span>
+.venv\Scripts\activate</code></pre>
+
+      <div class="step-label">3. Install dependencies &amp; run</div>
+      <pre><code>pip install readchar
+python main.py</code></pre>
+    </section>
+
+    <section id="structure" class="card col-6">
+      <h2><span>//</span> Project Structure</h2>
+      <pre><code>FAST-BINDER/
+├── main.py              <span class="comment"># Entry point &amp; main ASCII menu</span>
+├── core/
+│   ├── binds.py         <span class="comment"># Displays saved binds &amp; statuses</span>
+│   ├── mb.py            <span class="comment"># Create, toggle &amp; delete binds</span>
+│   └── cfg/
+│       └── binds.ini    <span class="comment"># Auto-generated config file</span>
+├── README.md
+├── README.txt
+└── README.html</code></pre>
+    </section>
+
+    <section id="config" class="card col-12">
+      <h2><span>//</span> Config Example (<code>binds.ini</code>)</h2>
+      <pre><code><span class="ini-section">[binds1]</span>
+<span class="ini-key">cmd</span> = <span class="ini-val">/me pulls out passport from pocket</span>
+<span class="ini-key">bind</span> = <span class="ini-val">VK_F2</span>
+<span class="ini-key">status</span> = <span class="ini-val">active</span>
+
+<span class="ini-section">[binds2]</span>
+<span class="ini-key">cmd</span> = <span class="ini-val">/time</span>
+<span class="ini-key">bind</span> = <span class="ini-val">VK_NUMPAD1</span>
+<span class="ini-key">status</span> = <span class="ini-val">deactive</span></code></pre>
+    </section>
+  </main>
+
+  <footer>
+    <div><span>FAST-BINDER</span> &mdash; CLI Key Automation Utility</div>
+    <div>Licensed under MIT License</div>
+  </footer>
+
+</body>
+</html>
